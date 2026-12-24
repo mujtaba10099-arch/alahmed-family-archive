@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أرشيف عائلة آل أحمد</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f5f3ed;--paper:#fffefa;--ink:#202b25;--muted:#788078;--green:#244b3b;--green2:#dce9df;--gold:#b58b4b;--line:#e8e5dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.shell{max-width:1120px;margin:auto;padding:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 28px}
+.brand{display:flex;align-items:center;gap:12px}
+.seal{width:48px;height:48px;border-radius:15px;background:var(--green);color:white;display:grid;place-items:center;font-size:25px}
+h1{font-size:21px;margin:0 0 5px}
+.sub{color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:11px;padding:11px 16px;background:var(--green);color:white;font-weight:bold}
+.secondary{background:var(--green2);color:var(--green)}
+.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+.hero{background:linear-gradient(120deg,#1d4032,#315d48);border-radius:22px;padding:30px;color:white;display:grid;grid-template-columns:1.4fr .6fr;gap:20px;align-items:center}
+.hero h2{font-size:clamp(25px,4vw,38px);margin:0 0 12px}
+.hero p{line-height:2;color:#e1ece4;margin:0}
+.hero-mark{font-size:100px;text-align:center}
+.panel,.stat,.item{background:var(--paper);border:1px solid var(--line);border-radius:17px}
+.panel{padding:22px;margin-top:18px}
+.panel h2{margin:0 0 15px;font-size:19px}
+.notice{padding:13px;background:#fff4df;color:#75551d;border-radius:11px;font-size:13px;line-height:1.8;margin:14px 0}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.field label{font-size:13px;color:var(--muted)}
+input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}
+textarea{min-height:80px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.status{font-size:13px;color:var(--muted);margin:12px 0}
+.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.stat{padding:15px}
+.stat strong{display:block;font-size:24px;color:var(--green)}
+.stat span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;margin:22px 0}
+.tab{border:1px solid var(--line);background:transparent;border-radius:10px;padding:10px 15px;color:var(--muted)}
+.tab.active{background:var(--green);color:white}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:25px 0 14px;flex-wrap:wrap}
+.toolbar h2{margin:0;font-size:21px}
+.search{max-width:360px;flex:1}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.item{padding:17px;min-width:0}
+.fileicon{width:42px;height:42px;border-radius:12px;background:var(--green2);display:grid;place-items:center;font-size:21px;margin-bottom:13px}
+.item h3{font-size:16px;margin:0 0 7px;overflow-wrap:anywhere}
+.item p{font-size:13px;color:var(--muted);line-height:1.7}
+.meta{font-size:11px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:35px 0 15px}
+@media(max-width:700px){.shell{padding:14px}.hero{grid-template-columns:1fr;padding:23px}.hero-mark{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:1fr}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<header>
+ <div class="brand">
+  <div class="seal">✧</div>
+  <div>
+   <h1>أرشيف عائلة آل أحمد</h1>
+   <div class="sub">ذاكرتنا، قصصنا، وأجيالنا</div>
+  </div>
+ </div>
+ <div class="row">
+  <span id="userLabel" class="sub">غير مسجل الدخول</span>
+  <button id="logoutBtn" class="btn ghost hidden">تسجيل الخروج</button>
+ </div>
+</header>
+
+<section class="hero">
+ <div>
+  <div style="color:#d8e6dc;margin-bottom:10px">الأرشيف العائلي الرقمي</div>
+  <h2>كل حكاية عائلية تستحق أن تبقى.</h2>
+  <p>مساحة لحفظ الصور والوثائق ومقاطع الفيديو والذكريات، وتنظيمها لتبقى قريبة من أفراد العائلة جيلاً بعد جيل.</p>
+ </div>
+ <div class="hero-mark">⌂</div>
+</section>
+
+<section id="authPanel" class="panel">
+ <h2>الدخول إلى الأرشيف</h2>
+ <div class="notice">سجّل الدخول ببريدك الإلكتروني. الوصول إلى الأرشيف يتطلب موافقة المسؤول على العضوية.</div>
+ <div class="formgrid">
+  <div class="field">
+   <label>البريد الإلكتروني</label>
+   <input id="email" type="email" placeholder="name@example.com">
+  </div>
+  <div class="field">
+   <label>كلمة المرور</label>
+   <input id="password" type="password" placeholder="كلمة المرور">
+  </div>
+ </div>
+ <div class="row" style="margin-top:14px">
+  <button id="signInBtn" class="btn">تسجيل الدخول</button>
+  <button id="signUpBtn" class="btn secondary">إنشاء حساب</button>
+ </div>
+ <div id="authStatus" class="status"></div>
+</section>
+
+<main id="appPanel" class="hidden">
+ <div class="stats">
+  <div class="stat"><strong id="totalCount">—</strong><span>عنصر محفوظ</span></div>
+  <div class="stat"><strong>٤</strong><span>أنواع للذكريات</span></div>
+  <div class="stat"><strong>١</strong><span>أرشيف عائلي</span></div>
+ </div>
+
+ <nav class="tabs">
+  <button class="tab active" data-tab="archive">الأرشيف</button>
+  <button class="tab" data-tab="upload">إضافة ذكرى</button>
+ </nav>
+
+ <section id="archiveTab">
+  <div class="toolbar">
+   <h2>محتويات الأرشيف</h2>
+   <input id="searchInput" class="search" placeholder="ابحث في العناوين والوصف...">
+  </div>
+  <div id="fileGrid" class="grid"></div>
+  <div id="listStatus" class="status"></div>
+ </section>
+
+ <section id="uploadTab" class="hidden">
+  <div class="panel">
+   <h2>إضافة محتوى جديد</h2>
+   <div class="formgrid">
+    <div class="field">
+     <label>عنوان الذكرى *</label>
+     <input id="title" placeholder="مثال: اجتماع العائلة عام 1998">
+    </div>
+    <div class="field">
+     <label>التصنيف</label>
+     <select id="category">
+      <option value="photos">صور</option>
+      <option value="documents">وثائق</option>
+      <option value="videos">فيديو</option>
+      <option value="stories">قصص وذكريات</option>
+     </select>
+    </div>
+    <div class="field full">
+     <label>وصف مختصر</label>
+     <textarea id="description" placeholder="اكتب تفاصيل الذكرى..."></textarea>
+    </div>
+    <div class="field full">
+     <label>اختر الملف *</label>
+     <input id="fileInput" type="file" accept="image/*,video/*,.pdf,.doc,.docx">
+    </div>
+   </div>
+   <div class="row" style="margin-top:15px">
+    <button id="uploadBtn" class="btn">رفع إلى الأرشيف</button>
+    <span id="uploadStatus" class="status"></span>
+   </div>
+  </div>
+ </section>
+</main>
+
+<footer>أرشيف عائلة آل أحمد · مساحة لحفظ الذاكرة العائلية</footer>
+</div>
+
+<script>
+(() => {
+ const SUPABASE_URL = 'https://erdnagzejkwjvhmszjiru.supabase.co';
+ const SUPABASE_KEY = 'sb_publishable_0mjc1TeDHwqQeqVTXamsdQ_JKCvQIf2';
+ const BUCKET = 'family-archive';
+ const TABLE = 'family_archive_files';
+
+ const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const $ = id => document.getElementById(id);
+ let currentUser = null;
+ let allFiles = [];
+
+ function status(id,message,error=false){
+  $(id).textContent=message;
+  $(id).style.color=error?'#a84438':'';
+ }
+
+ function setSignedIn(user){
+  currentUser=user;
+  $('authPanel').classList.toggle('hidden',!!user);
+  $('appPanel').classList.toggle('hidden',!user);
+  $('logoutBtn').classList.toggle('hidden',!user);
+  $('userLabel').textContent=user?(user.email||'عضو مسجل'):'غير مسجل الدخول';
+  if(user) loadFiles();
+ }
+
+ async function signIn(){
+  const email=$('email').value.trim();
+  const password=$('password').value;
+  if(!email||!password){
+   status('authStatus','أدخل البريد الإلكتروني وكلمة المرور.',true);
+   return;
+  }
+  status('authStatus','جارٍ تسجيل الدخول...');
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error){status('authStatus',error.message,true);return;}
+  setSignedIn(data.user);
+ }
+
+ async function signUp(){
+  const email=$('email').value.trim();
+  const password=$('password').value;
+  if(!email||password.length<8){
+   status('authStatus','أدخل بريدك وكلمة مرور من 8 أحرف على الأقل.',true);
+   return;
+  }
+  status('authStatus','جارٍ إنشاء الحساب...');
+  const {error}=await db.auth.signUp({email,password});
+  if(error){status('authStatus',error.message,true);return;}
+  status('authStatus','تم إرسال طلب إنشاء الحساب. أكّد بريدك الإلكتروني إذا طُلب منك ذلك. تحتاج العضوية إلى موافقة المسؤول.');
+ }
+
+ async function loadFiles(){
+  status('listStatus','جارٍ تحميل الأرشيف...');
+  const {data,error}=await db.from(TABLE).select('*').order('created_at',{ascending:false});
+  if(error){status('listStatus',error.message,true);return;}
+  allFiles=data||[];
+  $('totalCount').textContent=allFiles.length;
+  renderFiles(allFiles);
+  status('listStatus',allFiles.length?'':'لا توجد ملفات محفوظة حتى الآن.');
+ }
+
+ function iconFor(row){
+  if(row.category==='photos')return '▧';
+  if(row.category==='videos')return '▷';
+  if(row.category==='documents')return '▤';
+  return '✎';
+ }
+
+ function renderFiles(rows){
+  const grid=$('fileGrid');
+  grid.innerHTML='';
+  if(!rows.length){
+   grid.innerHTML='<div class="panel">لا توجد نتائج مطابقة.</div>';
+   return;
+  }
+  rows.forEach(row=>{
+   const card=document.createElement('article');
+   card.className='item';
+   const date=row.created_at?new Date(row.created_at).toLocaleDateString('ar-SA'):'';
+   card.innerHTML='<div class="fileicon">'+iconFor(row)+'</div><h3></h3><p></p><div class="meta"></div><div style="margin-top:14px"><button class="btn secondary openBtn">فتح الملف</button></div>';
+   card.querySelector('h3').textContent=row.title||row.file_name||'بدون عنوان';
+   card.querySelector('p').textContent=row.description||'لا يوجد وصف مضاف.';
+   card.querySelector('.meta').textContent=(row.file_name||'ملف')+' · '+date;
+   card.querySelector('.openBtn').onclick=()=>openFile(row);
+   grid.appendChild(card);
+  });
+ }
+
+ async function openFile(row){
+  const {data,error}=await db.storage.from(BUCKET).createSignedUrl(row.file_path,300);
+  if(error){status('listStatus',error.message,true);return;}
+  window.open(data.signedUrl,'_blank');
+ }
+
+ async function uploadFile(){
+  const file=$('fileInput').files[0];
+  const title=$('title').value.trim();
+  if(!file||!title){
+   status('uploadStatus','أدخل عنوان الذكرى واختر ملفاً.',true);
+   return;
+  }
+  if(file.size>50*1024*1024){
+   status('uploadStatus','حجم الملف يتجاوز 50 ميجابايت.',true);
+   return;
+  }
+  status('uploadStatus','جارٍ رفع الملف...');
+  const safeName=file.name.replace(/[^\w.\-ء-ي]/g,'_');
+  const path=currentUser.id+'/'+crypto.randomUUID()+'-'+safeName;
+
+  const {error:uploadError}=await db.storage.from(BUCKET).upload(path,file,{
+   upsert:false,
+   contentType:file.type||'application/octet-stream'
+  });
+
+  if(uploadError){
+   status('uploadStatus',uploadError.message,true);
+   return;
+  }
+
+  const payload={
+   title:title,
+   description:$('description').value.trim(),
+   category:$('category').value,
+   file_path:path,
+   file_name:file.name,
+   mime_type:file.type||null,
+   uploaded_by:currentUser.id
+  };
+
+  const {error:dbError}=await db.from(TABLE).insert(payload);
+
+  if(dbError){
+   await db.storage.from(BUCKET).remove([path]);
+   status('uploadStatus','تعذر حفظ بيانات الملف: '+dbError.message,true);
+   return;
+  }
+
+  $('title').value='';
+  $('description').value='';
+  $('fileInput').value='';
+  status('uploadStatus','تمت إضافة الذكرى بنجاح.');
+  await loadFiles();
+  showTab('archive');
+ }
+
+ function showTab(name){
+  $('archiveTab').classList.toggle('hidden',name!=='archive');
+  $('uploadTab').classList.toggle('hidden',name!=='upload');
+  document.querySelectorAll('.tab').forEach(button=>{
+   button.classList.toggle('active',button.dataset.tab===name);
+  });
+ }
+
+ document.querySelectorAll('.tab').forEach(button=>{
+  button.addEventListener('click',()=>showTab(button.dataset.tab));
+ });
+
+ $('signInBtn').onclick=signIn;
+ $('signUpBtn').onclick=signUp;
+ $('uploadBtn').onclick=uploadFile;
+
+ $('logoutBtn').onclick=async()=>{
+  await db.auth.signOut();
+  setSignedIn(null);
+ };
+
+ $('searchInput').addEventListener('input',event=>{
+  const query=event.target.value.trim().toLowerCase();
+  renderFiles(allFiles.filter(file=>
+   [file.title,file.description,file.file_name].join(' ').toLowerCase().includes(query)
+  ));
+ });
+
+ db.auth.getSession().then(({data})=>{
+  setSignedIn(data.session?.user||null);
+ });
+
+ db.auth.onAuthStateChange((_event,session)=>{
+  setSignedIn(session?.user||null);
+ });
+})();
+</script>
+</body>
+</html>
