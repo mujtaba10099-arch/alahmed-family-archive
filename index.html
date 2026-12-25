@@ -326,15 +326,18 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:35px 0 15px}
 
  $('signInBtn').onclick=signIn;
  $('signUpBtn').onclick=signUp;
- $('googleBtn').onclick=async()=>{
-  status('authStatus','جارٍ الانتقال إلى Google...');
-  const {error}=await db.auth.signInWithOAuth({
-    provider:'google',
-    options:{
-      redirectTo:window.location.origin+window.location.pathname
+ $('googleBtn').onclick = async () => {
+  status('authStatus','جارٍ فتح Google...');
+  const { error } = await db.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: 'https://mujtaba10099-arch.github.io/alahmed-family-archive/'
     }
   });
-  if(error) status('authStatus',error.message,true);
+
+  if (error) {
+    status('authStatus', error.message, true);
+  }
 };
  $('uploadBtn').onclick=uploadFile;
 
